@@ -18,13 +18,21 @@ export const register = async (req, res) => {
       }
     })
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-      expiresIn: '24h'
-    })
-    res.status(201).json({ token });
+    // const accessToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
+    //   expiresIn: '24h'
+    // })
+
+    // res.cookie('accessToken', accessToken, {
+    //   maxAge: 1000 * 60 * 60 * 24 * 30,
+    //   httpOnly: true,
+    //   sameSite: 'none',
+    //   secure: true
+    // })
+
+    res.status(201).json(user);
   } catch (error) {
     console.log(error.message);
-    res.status(500).json({message: 'error gara2 trycatch di authController.js'});
+    res.status(500).json(error);
   }
 }
 
@@ -47,12 +55,20 @@ export const login = async (req, res) => {
       return res.status(401).json({ message: 'Invalid password!' });
     }
 
-    const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
+    const accessToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
       expiresIn: '24h'
     })
-    res.status(200).json({ token });
+
+    res.cookie('accessToken', accessToken, {
+      maxAge: 1000 * 60 * 60 * 24 * 30,
+      httpOnly: true,
+      sameSite: 'none',
+      secure: true
+    })
+
+    res.status(200).json(user);
   } catch (error) {
     console.log(error.message);
-    res.status(500).json({ message: 'Error di login di authController.js' });
+    res.status(500).json(error);
   }
 }

@@ -2,9 +2,17 @@ import express from 'express';
 import prisma from '../prismaClient.js';
 
 export const getAllClothes = async (req, res) => {
-    const clothes = await prisma.clothes.findMany({})
+  try {
+    const clothes = await prisma.clothes.findMany({
+      where: {
+        userId: req.userId
+      }
+    })
 
     res.status(200).json(clothes);
+  } catch (error) {
+    res.status(500).json(error);
+  }
 }
 
 export const getClothesById = async (req, res) => {
@@ -26,8 +34,13 @@ export const getClothesById = async (req, res) => {
 
 export const addClothes = async (req, res) => {
   try {
+    const { name } = req.body;
+
     const clothes = await prisma.clothes.create({
-      data: req.body
+      data: {
+        name,
+        userId: req.userId
+      }
     })
 
     res.status(201).json(clothes);
@@ -46,7 +59,7 @@ export const updateClothes = async (req, res) => {
         userId: req.userId
       },
       data: {
-        completed: !!completed
+        completed: true
       }
     })
 
