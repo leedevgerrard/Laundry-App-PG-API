@@ -1,11 +1,12 @@
 import express from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import createHttpError from 'http-errors';
 
 import prisma from '../prismaClient.js';
 
-export const register = async (req, res) => {
-  const { username, password } = req.body;
+export const register = async (req, res, next) => {
+  const { name, username, password } = req.body;
 
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);
@@ -13,30 +14,19 @@ export const register = async (req, res) => {
   try {
     const user = await prisma.user.create({
       data: {
+        name,
         username,
         password: hashedPassword
       }
     })
 
-    // const accessToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
-    //   expiresIn: '24h'
-    // })
-
-    // res.cookie('accessToken', accessToken, {
-    //   maxAge: 1000 * 60 * 60 * 24 * 30,
-    //   httpOnly: true,
-    //   sameSite: 'none',
-    //   secure: true
-    // })
-
     res.status(201).json(user);
   } catch (error) {
-    console.log(error.message);
-    res.status(500).json(error);
+    next(error);
   }
 }
 
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
   const { username, password } = req.body;
 
   try {
@@ -47,12 +37,14 @@ export const login = async (req, res) => {
     })
 
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      const error = createHttpError(404, 'User not found!');
+      return next(error);
     }
 
-    const isValidPwd = bcrypt.compare(password, user.password);
+    const isValidPwd = await bcrypt.compare(password, user.password);
     if (!isValidPwd) {
-      return res.status(401).json({ message: 'Invalid password!' });
+      const error = createHttpError(401, 'Invalid password!');
+      return next(error);
     }
 
     const accessToken = jwt.sign({ id: user.id }, process.env.JWT_SECRET, {
@@ -60,7 +52,7 @@ export const login = async (req, res) => {
     })
 
     res.cookie('accessToken', accessToken, {
-      maxAge: 1000 * 60 * 60 * 24 * 30,
+      maxAge: 1000 * 60 * 60 * 24,
       httpOnly: true,
       sameSite: 'none',
       secure: true
@@ -68,7 +60,6 @@ export const login = async (req, res) => {
 
     res.status(200).json(user);
   } catch (error) {
-    console.log(error.message);
-    res.status(500).json(error);
+    next(error);
   }
 }

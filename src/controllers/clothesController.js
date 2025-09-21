@@ -1,7 +1,8 @@
 import express from 'express';
+
 import prisma from '../prismaClient.js';
 
-export const getAllClothes = async (req, res) => {
+export const getAllClothes = async (req, res, next) => {
   try {
     const clothes = await prisma.clothes.findMany({
       where: {
@@ -11,11 +12,11 @@ export const getAllClothes = async (req, res) => {
 
     res.status(200).json(clothes);
   } catch (error) {
-    res.status(500).json(error);
+    next(error)
   }
 }
 
-export const getClothesById = async (req, res) => {
+export const getClothesById = async (req, res, next) => {
   try {
     const id = req.params.id;
 
@@ -28,11 +29,11 @@ export const getClothesById = async (req, res) => {
 
     res.status(200).json(clothes);
   } catch (error) {
-    res.status(500).json(error);
+    next(error);
   }
 }
 
-export const addClothes = async (req, res) => {
+export const addClothes = async (req, res, next) => {
   try {
     const { name } = req.body;
 
@@ -45,11 +46,11 @@ export const addClothes = async (req, res) => {
 
     res.status(201).json(clothes);
   } catch (error) {
-    res.status(500).json(error);
+    next(error);
   }
 }
 
-export const updateClothes = async (req, res) => {
+export const updateClothes = async (req, res, next) => {
   try {
     const id = req.params.id;
 
@@ -65,11 +66,11 @@ export const updateClothes = async (req, res) => {
 
     res.status(200).json(updatedClothes);
   } catch (error) {
-    res.status(500).json(error);
+    next(error);
   }
 }
 
-export const deleteClothes = async (req, res) => {
+export const deleteClothes = async (req, res, next) => {
   try {
     const id = req.params.id;
 
@@ -82,6 +83,6 @@ export const deleteClothes = async (req, res) => {
 
     res.status(200).json(deletedClothes);
   } catch (error) {
-    res.status(500).json(error);
+    next(error);
   }
 }

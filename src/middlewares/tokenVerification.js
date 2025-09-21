@@ -13,7 +13,7 @@ export const tokenVerification = async (req, res, next) => {
     const decodedToken = jwt.verify(accessToken, process.env.JWT_SECRET);
 
     if (!decodedToken) {
-      const error = createHttpError(401, "Decodedtoken error");
+      const error = createHttpError(401, "Invalid token!");
       return next(error);
     }
 

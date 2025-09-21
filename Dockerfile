@@ -13,9 +13,6 @@ RUN npm install
 # Copy the rest of the code to the container
 COPY . .
 
-# Generate prisma client
-# RUN npx prisma generate
-
 # Expose the port of the container
 EXPOSE 5001
 
